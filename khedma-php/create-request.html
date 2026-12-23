@@ -1,0 +1,84 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New request | Khedma</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" type="text/css" />
+</head>
+<body>
+  <!-- Navigation bar (same on every page) -->
+  <div id="header">
+    <div class="navbar">
+      <a class="brand" href="index.html"><img src="images/logo.svg" alt="" /> Khedma</a>
+      <ul>
+        <li><a href="requests.html">Requests</a></li>
+        <li><a href="create-request.html">Ask for help</a></li>
+        <li><a href="my-sessions.html">My sessions</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li id="admin-link" class="hidden"><a href="admin.html">Admin</a></li>
+        <li id="login-item"><a href="login.html">Log in</a></li>
+        <li id="logout-item" class="hidden"><a id="logout-link" href="#">Log out</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main content of the page -->
+  <div id="content">
+    <div class="form-box">
+      <h1>Ask for help with a lecture</h1>
+      <p id="message" class="message hidden"></p>
+      <form id="request-form" action="#" method="post">
+        <div class="field">
+          <label for="course">Course</label>
+          <select id="course" name="course_id">
+            <option value="">Choose a course</option>
+          </select>
+          <span id="course-error" class="field-error"></span>
+        </div>
+
+        <div class="field">
+          <label for="lecture-title">Lecture title</label>
+          <input type="text" id="lecture-title" name="lecture_title" maxlength="100" />
+          <small>Example: Lecture 3: Conditional probability</small>
+          <span id="lecture-title-error" class="field-error"></span>
+        </div>
+
+        <div class="field">
+          <label for="description">What do you need help with?</label>
+          <textarea id="description" name="description" rows="4" cols="40"></textarea>
+          <span id="description-error" class="field-error"></span>
+        </div>
+
+        <div class="field">
+          <label for="budget">Budget in EGP</label>
+          <input type="text" id="budget" name="budget" value="0" maxlength="4" />
+          <small>Write 0 if you want a free explanation</small>
+          <span id="budget-error" class="field-error"></span>
+        </div>
+
+        <div class="field">
+          <label for="preferred-time">Preferred time</label>
+          <input type="text" id="preferred-time" name="preferred_time" maxlength="50" />
+          <small>Example: Sunday after 5 PM</small>
+          <span id="preferred-time-error" class="field-error"></span>
+        </div>
+
+        <div>
+          <button type="submit">Post request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer (same on every page) -->
+  <div id="footer">
+    <p>Khedma - peer tutoring for E-JUST students</p>
+  </div>
+
+  <script type="text/javascript" src="js/common.js"></script>
+  <script type="text/javascript" src="js/validation.js"></script>
+  <script type="text/javascript" src="js/create-request.js"></script>
+</body>
+</html>

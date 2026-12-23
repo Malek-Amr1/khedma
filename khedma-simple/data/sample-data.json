@@ -1,0 +1,255 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Admin",
+      "email": "admin@ejust.edu.eg",
+      "password": "admin123",
+      "is_admin": true,
+      "is_blocked": false,
+      "created_at": "2026-11-01T09:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Ahmed Samir",
+      "email": "ahmed@ejust.edu.eg",
+      "password": "student123",
+      "is_admin": false,
+      "is_blocked": false,
+      "created_at": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Mariam Hassan",
+      "email": "mariam@ejust.edu.eg",
+      "password": "student123",
+      "is_admin": false,
+      "is_blocked": false,
+      "created_at": "2026-11-01T11:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "name": "Omar Khaled",
+      "email": "omar@ejust.edu.eg",
+      "password": "student123",
+      "is_admin": false,
+      "is_blocked": false,
+      "created_at": "2026-11-01T12:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "name": "Nour Adel",
+      "email": "nour@ejust.edu.eg",
+      "password": "student123",
+      "is_admin": false,
+      "is_blocked": false,
+      "created_at": "2026-11-01T13:00:00.000Z"
+    }
+  ],
+  "courses": [
+    {
+      "id": 1,
+      "name": "Software Engineering",
+      "code": "CSC-211"
+    },
+    {
+      "id": 2,
+      "name": "Probability and Statistics",
+      "code": "MTH-212"
+    },
+    {
+      "id": 3,
+      "name": "Network and Web Programming",
+      "code": "CNC-111"
+    },
+    {
+      "id": 4,
+      "name": "Computer Organization",
+      "code": "CSC-221"
+    },
+    {
+      "id": 5,
+      "name": "Biology",
+      "code": "BIO-101"
+    },
+    {
+      "id": 6,
+      "name": "Physics",
+      "code": "PHY-101"
+    }
+  ],
+  "tutor_courses": [
+    {
+      "user_id": 2,
+      "course_id": 1
+    },
+    {
+      "user_id": 2,
+      "course_id": 3
+    },
+    {
+      "user_id": 3,
+      "course_id": 2
+    },
+    {
+      "user_id": 3,
+      "course_id": 5
+    },
+    {
+      "user_id": 4,
+      "course_id": 4
+    },
+    {
+      "user_id": 4,
+      "course_id": 6
+    },
+    {
+      "user_id": 5,
+      "course_id": 1
+    },
+    {
+      "user_id": 5,
+      "course_id": 3
+    }
+  ],
+  "requests": [
+    {
+      "id": 1,
+      "learner_id": 3,
+      "tutor_id": null,
+      "course_id": 1,
+      "lecture_title": "Lecture 1: Introduction",
+      "description": "I did not understand the software process models.",
+      "budget": 0,
+      "preferred_time": "Sunday evening",
+      "status": "open",
+      "is_paid": false,
+      "created_at": "2026-11-02T08:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "learner_id": 4,
+      "tutor_id": null,
+      "course_id": 2,
+      "lecture_title": "Lecture 3: Conditional probability",
+      "description": "Please explain Bayes rule with examples.",
+      "budget": 50,
+      "preferred_time": "Monday 6 PM",
+      "status": "open",
+      "is_paid": false,
+      "created_at": "2026-11-02T09:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "learner_id": 5,
+      "tutor_id": null,
+      "course_id": 3,
+      "lecture_title": "Lecture 4: CSS selectors",
+      "description": "Need help with combinators and pseudo-classes.",
+      "budget": 0,
+      "preferred_time": "Any evening",
+      "status": "open",
+      "is_paid": false,
+      "created_at": "2026-11-02T10:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "learner_id": 2,
+      "tutor_id": null,
+      "course_id": 4,
+      "lecture_title": "Lecture 5: Common bus system",
+      "description": "How do multiplexers build a common bus?",
+      "budget": 30,
+      "preferred_time": "Tuesday afternoon",
+      "status": "open",
+      "is_paid": false,
+      "created_at": "2026-11-02T11:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "learner_id": 3,
+      "tutor_id": null,
+      "course_id": 5,
+      "lecture_title": "Lecture 2: Kingdoms of life",
+      "description": "I want a short summary of the kingdoms.",
+      "budget": 0,
+      "preferred_time": "Wednesday",
+      "status": "open",
+      "is_paid": false,
+      "created_at": "2026-11-02T12:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "learner_id": 5,
+      "tutor_id": null,
+      "course_id": 6,
+      "lecture_title": "Lecture 6: Newton laws",
+      "description": "Confused about friction problems.",
+      "budget": 40,
+      "preferred_time": "Thursday 8 PM",
+      "status": "open",
+      "is_paid": false,
+      "created_at": "2026-11-02T13:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "learner_id": 3,
+      "tutor_id": 2,
+      "course_id": 3,
+      "lecture_title": "Lecture 6: HTTP basics",
+      "description": "Explain request and response headers.",
+      "budget": 20,
+      "preferred_time": "Friday",
+      "status": "accepted",
+      "is_paid": false,
+      "created_at": "2026-11-02T14:00:00.000Z"
+    },
+    {
+      "id": 8,
+      "learner_id": 4,
+      "tutor_id": 5,
+      "course_id": 1,
+      "lecture_title": "Lecture 2: Agile",
+      "description": "What is the difference between Scrum and XP?",
+      "budget": 0,
+      "preferred_time": "Saturday",
+      "status": "completed",
+      "is_paid": true,
+      "created_at": "2026-11-02T15:00:00.000Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "request_id": 7,
+      "sender_id": 2,
+      "text": "Hi Mariam! I accepted your request. When are you free?",
+      "created_at": "2026-11-03T09:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "request_id": 7,
+      "sender_id": 3,
+      "text": "Hello Ahmed, thank you! Friday evening works for me.",
+      "created_at": "2026-11-03T10:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "request_id": 8,
+      "sender_id": 5,
+      "text": "Hi! Let us start with the Agile values.",
+      "created_at": "2026-11-03T11:00:00.000Z"
+    }
+  ],
+  "ratings": [
+    {
+      "id": 1,
+      "request_id": 8,
+      "tutor_id": 5,
+      "learner_id": 4,
+      "stars": 5,
+      "comment": "Very clear explanation, thank you!",
+      "created_at": "2026-11-04T09:00:00.000Z"
+    }
+  ]
+}

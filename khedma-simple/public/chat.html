@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat | Khedma</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Site header with the navigation bar (same on every page) -->
+  <header class="site-header">
+    <nav class="navbar">
+      <a class="brand" href="index.html">Khedma</a>
+      <ul>
+        <li><a href="requests.html">Requests</a></li>
+        <li><a href="create-request.html">Ask for help</a></li>
+        <li><a href="my-sessions.html">My sessions</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li id="admin-link" class="hidden"><a href="admin.html">Admin</a></li>
+        <li id="auth-link"><a href="login.html">Log in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main content of the page -->
+  <main>
+    <!-- Chat header with session buttons -->
+    <section>
+      <h1 id="chat-title">Chat</h1>
+      <p id="chat-info" class="meta"></p>
+      <p id="message" class="message hidden"></p>
+      <div id="chat-actions" class="button-row"></div>
+    </section>
+
+    <!-- Messages and the send form -->
+    <section>
+      <div id="chat-box"></div>
+      <form id="chat-form" class="chat-form">
+        <label for="chat-text" class="sr-only">Your message</label>
+        <input type="text" id="chat-text" placeholder="Write a message" maxlength="500" autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Site footer (same on every page) -->
+  <footer class="site-footer">
+    <p>Khedma - peer tutoring for E-JUST students</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

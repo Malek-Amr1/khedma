@@ -1,0 +1,7 @@
+# packages and local data (created again automatically)
+node_modules/
+database/khedma.db
+data/data.json
+
+# zip copies of folders that are already here
+*.zip

@@ -1,0 +1,14 @@
+{
+  "name": "khedma-simple",
+  "version": "1.0.0",
+  "description": "Khedma - peer tutoring website for E-JUST students (simple version)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node reset-data.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

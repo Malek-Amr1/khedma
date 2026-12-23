@@ -1,0 +1,16 @@
+{
+  "name": "khedma",
+  "version": "1.0.0",
+  "description": "Khedma - peer tutoring website for E-JUST students",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "init": "node --no-warnings database/init.js"
+  },
+  "engines": { "node": ">=22.13" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0"
+  }
+}

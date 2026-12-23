@@ -1,0 +1,65 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home | Khedma</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" type="text/css" />
+</head>
+<body>
+  <!-- Navigation bar (same on every page) -->
+  <div id="header">
+    <div class="navbar">
+      <a class="brand" href="index.html"><img src="images/logo.svg" alt="" /> Khedma</a>
+      <ul>
+        <li><a href="requests.html">Requests</a></li>
+        <li><a href="create-request.html">Ask for help</a></li>
+        <li><a href="my-sessions.html">My sessions</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li id="admin-link" class="hidden"><a href="admin.html">Admin</a></li>
+        <li id="login-item"><a href="login.html">Log in</a></li>
+        <li id="logout-item" class="hidden"><a id="logout-link" href="#">Log out</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main content of the page -->
+  <div id="content">
+    <!-- Intro -->
+    <div class="hero">
+      <h1>Stuck on a lecture? Ask a fellow E-JUST student.</h1>
+      <p>Post a request, a student who understood the lecture explains it, and you rate them afterwards. Free or paid, you decide together.</p>
+      <p class="button-row">
+        <a class="button" href="create-request.html">Ask for help</a>
+        <a class="button secondary" href="requests.html">Help someone</a>
+      </p>
+    </div>
+
+    <!-- How the website works -->
+    <div class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Ask</strong> Post the lecture you did not understand.</li>
+        <li><strong>Chat</strong> A student accepts and explains it to you.</li>
+        <li><strong>Rate</strong> Finish the session and rate your tutor.</li>
+      </ol>
+    </div>
+
+    <!-- Latest 5 open requests -->
+    <div class="section">
+      <h2>Latest requests</h2>
+      <p id="message" class="message hidden"></p>
+      <div id="latest" class="card-grid"></div>
+    </div>
+  </div>
+
+  <!-- Footer (same on every page) -->
+  <div id="footer">
+    <p>Khedma - peer tutoring for E-JUST students</p>
+  </div>
+
+  <script type="text/javascript" src="js/common.js"></script>
+  <script type="text/javascript" src="js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile | Khedma</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Site header with the navigation bar (same on every page) -->
+  <header class="site-header">
+    <nav class="navbar">
+      <a class="brand" href="index.html">Khedma</a>
+      <ul>
+        <li><a href="requests.html">Requests</a></li>
+        <li><a href="create-request.html">Ask for help</a></li>
+        <li><a href="my-sessions.html">My sessions</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li id="admin-link" class="hidden"><a href="admin.html">Admin</a></li>
+        <li id="auth-link"><a href="login.html">Log in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main content of the page -->
+  <main>
+    <!-- User info and rating -->
+    <section>
+      <p id="message" class="message hidden"></p>
+      <h1 id="profile-name">Profile</h1>
+      <p id="profile-email" class="meta"></p>
+      <p id="profile-rating"></p>
+    </section>
+
+    <!-- Courses the user can explain -->
+    <section>
+      <h2>Courses I can explain</h2>
+      <div id="course-area"></div>
+    </section>
+
+    <!-- Latest reviews -->
+    <section>
+      <h2>Reviews</h2>
+      <div id="reviews"></div>
+    </section>
+  </main>
+
+  <!-- Site footer (same on every page) -->
+  <footer class="site-footer">
+    <p>Khedma - peer tutoring for E-JUST students</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
