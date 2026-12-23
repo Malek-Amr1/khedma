@@ -10,7 +10,8 @@ Project of the course **Network and Web Programming (CNC111)**, E-JUST.
 | Folder or file | What it is |
 |---|---|
 | [`khedma-php/`](khedma-php) | **The final project (Phase 3):** XHTML + CSS + JavaScript + PHP + MySQL |
-| [`documents/`](documents) | Phase 3 documentation, full documentation (requirements, UML) and the cover sheet |
+| [`documents/`](documents) | Phase 3 documentation (PHP, MySQL, validation, testing) and the cover sheet |
+| `Khedma_Documentation.pdf` | Submitted documentation: requirements, stakeholders, UML diagrams |
 | `Khedma_Phase1_Documentation.pdf` | Phase 1: idea, stakeholders, market analysis, site map |
 | `server.js`, `routes/`, `public/`, `database/` | Phase 2: the first version with Node.js + Express + SQLite |
 | `khedma-simple/` | Phase 2: a simpler Node.js version that saves the data in a JSON file |
