@@ -61,7 +61,10 @@ function sendCode($user, $why = 'verify') {
     } catch (Exception $error) {
         error_log('Email problem: ' . $error->getMessage());
         // Also keep the reason in the attempts table, so the admin can read it in phpMyAdmin
-        addTry('mailerror', substr($error->getMessage(), 0, 100));
+        global $mailUser, $mailPassword;
+        // The lengths (never the password itself) help to see if the settings on the server are right
+        $sizes = ' [user ' . strlen($mailUser) . ' chars, password ' . strlen($mailPassword) . ' chars]';
+        addTry('mailerror', substr($error->getMessage(), 0, 60) . $sizes);
         sendError('Could not send the email. Please try again in a minute.', 500);
     }
     return null;
