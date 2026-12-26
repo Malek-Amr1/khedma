@@ -5,7 +5,7 @@ Project of the course **Network and Web Programming (CNC111)**, E-JUST.
 
 **Team:** Omar Khaled, Malek Amr, Omar Ghallap
 
-**Live site:** https://malek-amr2.free.nf
+**Live site:** https://khedma.free.nf
 
 ## What is in this repository
 

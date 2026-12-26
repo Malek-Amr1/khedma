@@ -16,7 +16,8 @@ ACCOUNT = 'if0_43781463'                 # FTP username and MySQL username
 DB_HOST = 'sql105.infinityfree.com'
 DB_NAME = 'if0_43781463_khedma'
 LOCAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'khedma-php')
-REMOTE = '/htdocs'
+REMOTE = '/khedma.free.nf/htdocs'        # the folder of https://khedma.free.nf
+OLD_REMOTE = '/htdocs'                  # the folder of the first address (malek-amr2.free.nf)
 SKIP = {'README.md', os.path.join('database', 'khedma.sql'), os.path.join('database', 'update-verification.sql')}   # not needed on the live site
 
 # All the questions come first, so the connection does not wait for you later
@@ -39,7 +40,7 @@ def connect(encrypted):
         sys.exit('Could not log in (wrong password?): ' + str(error))
     if encrypted:
         connection.prot_p()                 # the files travel encrypted too
-    connection.nlst(REMOTE)                 # a small test that file transfers work
+    connection.nlst('/')                    # a small test that file transfers work
     return connection
 
 try:
@@ -54,10 +55,12 @@ except ftplib.all_errors + (OSError,):
 
 # Read the email settings that are on the server now (if any), so Enter can keep them
 old = io.BytesIO()
-try:
-    ftp.retrbinary('RETR ' + REMOTE + '/api/config.php', old.write)
-except ftplib.all_errors:
-    pass
+for folder in (REMOTE, OLD_REMOTE):         # look in the new folder first, then in the old one
+    try:
+        ftp.retrbinary('RETR ' + folder + '/api/config.php', old.write)
+        break
+    except ftplib.all_errors:
+        old = io.BytesIO()
 old = old.getvalue().decode('utf-8', 'replace')
 
 def old_setting(name):
