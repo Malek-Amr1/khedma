@@ -14,6 +14,7 @@ function loadReports() {
 // One row of the users table
 function userRowHtml(u) {
   let status = 'Active';
+  if (!u.is_verified) status = 'Not verified';
   if (u.is_blocked) status = 'Blocked';
   if (u.is_admin) status = 'Admin';
   const button = u.is_admin ? '' :

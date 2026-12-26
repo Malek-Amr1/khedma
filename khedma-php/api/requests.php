@@ -67,6 +67,10 @@ if ($action === 'create') {
     $budget = readText($body, 'budget');
     $time = readText($body, 'preferred_time');
 
+    // Stop spam: one student can post 10 requests per hour
+    $recent = runQuery('SELECT COUNT(*) FROM requests WHERE learner_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)', [$user['id']])->fetchColumn();
+    if ($recent >= 10) sendError('You posted many requests. Try again in one hour.', 429);
+
     $course = runQuery('SELECT id FROM courses WHERE id = ?', [$courseId])->fetch();
     if (!$course) sendError('Please choose a course.');
     if (!preg_match(TITLE_RULE, $title)) sendError('Lecture title must be 3 to 100 characters.');
@@ -86,7 +90,7 @@ if ($action === 'accept') {
     requirePost();
     $user = requireUser();
     $request = findRequest($_GET['id'] ?? 0);
-    if ($request['learner_id'] === $user['id']) sendError('You cannot accept your own request.');
+    if ((int) $request['learner_id'] === (int) $user['id']) sendError('You cannot accept your own request.');
 
     // "AND status = 'open'" makes sure that only one tutor can take it
     $result = runQuery(
@@ -102,7 +106,7 @@ if ($action === 'complete') {
     requirePost();
     $user = requireUser();
     $request = findRequest($_GET['id'] ?? 0);
-    if ($request['learner_id'] !== $user['id']) sendError('Only the learner can do this.', 403);
+    if ((int) $request['learner_id'] !== (int) $user['id']) sendError('Only the learner can do this.', 403);
     if ($request['status'] !== 'accepted') sendError('The session is not in progress.');
 
     runQuery("UPDATE requests SET status = 'completed' WHERE id = ?", [$request['id']]);
@@ -114,9 +118,9 @@ if ($action === 'paid') {
     requirePost();
     $user = requireUser();
     $request = findRequest($_GET['id'] ?? 0);
-    if ($request['learner_id'] !== $user['id']) sendError('Only the learner can do this.', 403);
+    if ((int) $request['learner_id'] !== (int) $user['id']) sendError('Only the learner can do this.', 403);
     if (!$request['tutor_id']) sendError('No tutor yet.');
-    if ($request['budget'] === 0) sendError('This session is free.');
+    if ((int) $request['budget'] === 0) sendError('This session is free.');
 
     runQuery('UPDATE requests SET is_paid = 1 WHERE id = ?', [$request['id']]);
     sendJson(['message' => 'Marked as paid.']);

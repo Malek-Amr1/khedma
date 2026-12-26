@@ -20,6 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $text = readText(readBody(), 'text');
     if (!preg_match(MESSAGE_RULE, $text)) sendError('Message must be 1 to 500 characters.');
 
+    // Stop spam: 30 messages per minute is more than enough for a real chat
+    $recent = runQuery('SELECT COUNT(*) FROM messages WHERE sender_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 1 MINUTE)', [$user['id']])->fetchColumn();
+    if ($recent >= 30) sendError('You are sending messages too fast. Wait a minute.', 429);
+
     runQuery('INSERT INTO messages (request_id, sender_id, text) VALUES (?, ?, ?)', [$requestId, $user['id'], $text]);
     sendJson(['message' => 'Sent.']);
 }

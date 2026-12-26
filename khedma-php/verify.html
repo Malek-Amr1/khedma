@@ -1,0 +1,58 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verify your email | Khedma</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" type="text/css" />
+</head>
+<body>
+  <!-- Navigation bar (same on every page) -->
+  <div id="header">
+    <div class="navbar">
+      <a class="brand" href="index.html"><img src="images/logo.svg" alt="" /> Khedma</a>
+      <ul>
+        <li><a href="requests.html">Requests</a></li>
+        <li><a href="create-request.html">Ask for help</a></li>
+        <li><a href="my-sessions.html">My sessions</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li id="admin-link" class="hidden"><a href="admin.html">Admin</a></li>
+        <li id="login-item"><a href="login.html">Log in</a></li>
+        <li id="logout-item" class="hidden"><a id="logout-link" href="#">Log out</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main content of the page -->
+  <div id="content">
+    <div class="form-box">
+      <h1>Check your email</h1>
+      <p>We sent a 6-digit code to your university email. Type it here to finish creating your account.</p>
+      <p id="message" class="message hidden"></p>
+      <form id="verify-form" action="#" method="post">
+        <div class="field">
+          <label for="code">Verification code</label>
+          <input type="text" id="code" name="code" maxlength="6" />
+          <small>The code works for 15 minutes. Look in the Junk folder too.</small>
+          <span id="code-error" class="field-error"></span>
+        </div>
+
+        <div>
+          <button type="submit">Verify</button>
+          <button type="button" id="resend-button">Send a new code</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer (same on every page) -->
+  <div id="footer">
+    <p>Khedma - peer tutoring for E-JUST students</p>
+  </div>
+
+  <script type="text/javascript" src="js/common.js"></script>
+  <script type="text/javascript" src="js/validation.js"></script>
+  <script type="text/javascript" src="js/verify.js"></script>
+</body>
+</html>

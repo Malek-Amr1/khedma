@@ -17,7 +17,7 @@ if ($action === 'reports') {
 
 // GET admin.php?action=users
 if ($action === 'users') {
-    sendJson(runQuery('SELECT id, name, email, is_admin, is_blocked FROM users ORDER BY id')->fetchAll());
+    sendJson(runQuery('SELECT id, name, email, is_admin, is_blocked, is_verified FROM users ORDER BY id')->fetchAll());
 }
 
 // GET admin.php?action=requests

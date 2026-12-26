@@ -1,4 +1,4 @@
--- khedma.sql - creates the Khedma database, its 6 tables and the sample data.
+-- khedma.sql - creates the Khedma database, its 7 tables and the sample data.
 -- Import this file in phpMyAdmin (Import tab). Importing it again resets everything.
 
 CREATE DATABASE IF NOT EXISTS khedma CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS requests;
 DROP TABLE IF EXISTS tutor_courses;
 DROP TABLE IF EXISTS courses;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS attempts;
 
 -- ---------- Tables ----------
 
@@ -22,7 +23,20 @@ CREATE TABLE users (
   password_hash VARCHAR(255) NOT NULL,
   is_admin TINYINT NOT NULL DEFAULT 0,
   is_blocked TINYINT NOT NULL DEFAULT 0,
+  is_verified TINYINT NOT NULL DEFAULT 0,      -- 1 after the email code was entered
+  verify_code_hash VARCHAR(255) NULL,          -- hash of the 6-digit code (never the code itself)
+  verify_expires DATETIME NULL,                -- the code works until this time
+  verify_tries TINYINT NOT NULL DEFAULT 0,     -- wrong codes typed so far
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Security log: wrong passwords and sent codes. Used to stop guessing (see helpers.php)
+CREATE TABLE attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  action VARCHAR(20) NOT NULL,
+  who VARCHAR(100) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (action, who)
 ) ENGINE=InnoDB;
 
 -- University courses
@@ -87,12 +101,13 @@ CREATE TABLE ratings (
 -- ---------- Sample data ----------
 
 -- Passwords: admin123 for the admin, student123 for the students (saved as hashes)
-INSERT INTO users (id, name, email, password_hash, is_admin) VALUES
-(1, 'Admin', 'admin@ejust.edu.eg', '$2y$10$PFkj3QPXpslSfUk7NsYsROLyysINH8MKZ7Piu0uiWD4nrcUu2FLx.', 1),
-(2, 'Ahmed Samir', 'ahmed@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0),
-(3, 'Mariam Hassan', 'mariam@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0),
-(4, 'Omar Khaled', 'omar@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0),
-(5, 'Nour Adel', 'nour@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0);
+-- The sample accounts are already verified (is_verified = 1)
+INSERT INTO users (id, name, email, password_hash, is_admin, is_verified) VALUES
+(1, 'Admin', 'admin@ejust.edu.eg', '$2y$10$PFkj3QPXpslSfUk7NsYsROLyysINH8MKZ7Piu0uiWD4nrcUu2FLx.', 1, 1),
+(2, 'Ahmed Samir', 'ahmed@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0, 1),
+(3, 'Mariam Hassan', 'mariam@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0, 1),
+(4, 'Omar Khaled', 'omar@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0, 1),
+(5, 'Nour Adel', 'nour@ejust.edu.eg', '$2y$10$yT6.p3Hwc.rG7LtWmx0zPeCN7bHN5TtncrKv/B8UW46nqtNRBrhkO', 0, 1);
 
 INSERT INTO courses (id, name, code) VALUES
 (1, 'Software Engineering', 'CSC-211'),

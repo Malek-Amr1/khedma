@@ -2,11 +2,14 @@
 """upload-to-live.py - uploads the khedma-php folder to the live site (InfinityFree) with FTP.
 
 Run it from the project folder:   python3 upload-to-live.py
-It asks for the hosting account password (the one shown in the InfinityFree dashboard).
-The password is only used for this upload and to write api/config.php on the server.
-It is never saved on this computer and never goes to GitHub.
+It asks for:
+  1. the hosting account password (the one shown in the InfinityFree dashboard)
+  2. the Gmail address that sends the verification codes, and its "app password"
+     (press Enter at these two questions to keep what is already on the server)
+The passwords are only used for this upload and to write api/config.php on the server.
+They are never saved on this computer and never go to GitHub.
 """
-import ftplib, getpass, io, os, sys
+import ftplib, getpass, io, os, re, sys
 
 FTP_HOST = 'ftpupload.net'
 ACCOUNT = 'if0_43781463'                 # FTP username and MySQL username
@@ -14,16 +17,65 @@ DB_HOST = 'sql105.infinityfree.com'
 DB_NAME = 'if0_43781463_khedma'
 LOCAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'khedma-php')
 REMOTE = '/htdocs'
-SKIP = {'README.md', os.path.join('database', 'khedma.sql')}   # not needed on the live site
+SKIP = {'README.md', os.path.join('database', 'khedma.sql'), os.path.join('database', 'update-verification.sql')}   # not needed on the live site
 
-password = getpass.getpass('Hosting account password (hidden while you type): ')
+# All the questions come first, so the connection does not wait for you later
+password = getpass.getpass('1) Hosting account password (hidden while you type): ')
+new_mail_user = input('2) Gmail address that sends the codes (Enter = keep the one on the server): ').strip()
+new_mail_password = getpass.getpass('3) Gmail app password (hidden; Enter = keep the one on the server): ').replace(' ', '')
+
+# Try an encrypted connection first (FTP with TLS). Plain FTP only if the host cannot do TLS.
+def connect(encrypted):
+    if encrypted:
+        connection = ftplib.FTP_TLS(FTP_HOST, timeout=60)
+        connection.auth()                   # switch to TLS before the password is sent
+    else:
+        connection = ftplib.FTP(FTP_HOST, timeout=60)
+    try:
+        connection.login(ACCOUNT, password)
+    except ftplib.error_perm as error:
+        sys.exit('Could not log in (wrong password?): ' + str(error))
+    if encrypted:
+        connection.prot_p()                 # the files travel encrypted too
+    connection.nlst(REMOTE)                 # a small test that file transfers work
+    return connection
 
 try:
-    ftp = ftplib.FTP(FTP_HOST, timeout=60)
-    ftp.login(ACCOUNT, password)
-except ftplib.all_errors as error:
-    sys.exit('Could not log in: ' + str(error))
-print('Logged in. Uploading...')
+    ftp = connect(True)
+    print('Logged in (encrypted connection).')
+except ftplib.all_errors + (OSError,):
+    try:
+        ftp = connect(False)
+        print('Logged in (the host could not do encryption, so this is plain FTP).')
+    except ftplib.all_errors + (OSError,) as error:
+        sys.exit('Could not connect: ' + str(error))
+
+# Read the email settings that are on the server now (if any), so Enter can keep them
+old = io.BytesIO()
+try:
+    ftp.retrbinary('RETR ' + REMOTE + '/api/config.php', old.write)
+except ftplib.all_errors:
+    pass
+old = old.getvalue().decode('utf-8', 'replace')
+
+def old_setting(name):
+    found = re.search(r"\$" + name + r" = '((?:[^'\\]|\\.)*)';", old)
+    return found.group(1) if found else ''
+
+def php_text(text):                         # make a text safe inside '...' in PHP
+    return text.replace('\\', '\\\\').replace("'", "\\'")
+
+mail_user = old_setting('mailUser')
+mail_password = old_setting('mailPassword')   # already written in the PHP way
+
+if new_mail_user:
+    mail_user = php_text(new_mail_user)
+if new_mail_password:
+    mail_password = php_text(new_mail_password)
+if not mail_user or not mail_password:
+    print('WARNING: no Gmail settings. New students cannot register until you run this again and enter them.')
+
+print('Uploading...')
 
 def make_folder(path):
     try:
@@ -46,10 +98,10 @@ for folder, _, files in os.walk(LOCAL):
         print('  uploaded', key)
 
 # The database settings of the live site (written on the server only)
-safe = password.replace('\\', '\\\\').replace("'", "\\'")
-config = ("<?php\n/* config.php - database settings of the live site. Not on GitHub. */\n"
+config = ("<?php\n/* config.php - settings of the live site. Not on GitHub. */\n"
           "$dbHost = '%s';\n$dbName = '%s';\n$dbUser = '%s';\n$dbPassword = '%s';\n"
-          % (DB_HOST, DB_NAME, ACCOUNT, safe))
+          "$mailUser = '%s';\n$mailPassword = '%s';\n"
+          % (DB_HOST, DB_NAME, ACCOUNT, php_text(password), mail_user, mail_password))
 ftp.storbinary('STOR ' + REMOTE + '/api/config.php', io.BytesIO(config.encode('utf-8')))
 ftp.quit()
 print('Done: %d files uploaded and api/config.php written.' % count)

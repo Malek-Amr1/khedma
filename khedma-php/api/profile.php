@@ -7,7 +7,7 @@ $me = requireUser();
 // POST profile.php - save the courses I can explain
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $body = readBody();
-    $ids = is_array($body['course_ids'] ?? null) ? $body['course_ids'] : [];
+    $ids = is_array($body['course_ids'] ?? null) ? array_slice($body['course_ids'], 0, 50) : [];
 
     // Remove my old courses, then add the chosen ones (only courses that exist)
     runQuery('DELETE FROM tutor_courses WHERE user_id = ?', [$me['id']]);
@@ -19,8 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // GET profile.php (me) or profile.php?id=3 (another user)
 $id = (int) ($_GET['id'] ?? $me['id']);
-$user = runQuery('SELECT id, name, email FROM users WHERE id = ?', [$id])->fetch();
+$user = runQuery('SELECT id, name, email FROM users WHERE id = ? AND is_verified = 1', [$id])->fetch();
 if (!$user) sendError('User not found.', 404);
+
+// Privacy: the email address is shown only to its owner and to admins
+if ($id !== (int) $me['id'] && !$me['is_admin']) $user['email'] = '';
 
 $courses = runQuery(
     'SELECT courses.id, courses.code, courses.name
@@ -45,5 +48,5 @@ sendJson([
     'total' => $rating['total'],
     'average' => (float) $rating['average'],
     'reviews' => $reviews,
-    'is_me' => $id === $me['id']
+    'is_me' => $id === (int) $me['id']
 ]);

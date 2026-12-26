@@ -19,7 +19,7 @@ function api(method, url, body, whenDone) {
       });
     })
     .catch(function () {
-      return { ok: false, data: { error: 'Cannot reach the server. Start Apache and MySQL in XAMPP.' } };
+      return { ok: false, data: { error: 'Cannot reach the server. Check your internet (or start Apache and MySQL in XAMPP).' } };
     })
     .then(function (result) {
       whenDone(result.ok, result.data);
@@ -111,6 +111,13 @@ function requireUser(whenDone) {
     if (user) whenDone(user);
     else window.location.href = 'login.html';
   });
+}
+
+// After registering (or logging in with an email that is not verified yet): go to the code page.
+// In test mode the server sends the code itself; we keep it for the next page.
+function goToVerifyPage(data) {
+  if (data.test_code) sessionStorage.setItem('testCode', data.test_code);
+  window.location.href = 'verify.html';
 }
 
 // ---------- Navigation bar ----------

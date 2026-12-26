@@ -5,6 +5,8 @@ document.getElementById('login-form').addEventListener('submit', function (event
 
   const body = { email: getValue('email'), password: getValue('login-password') };
   api('POST', 'auth.php?action=login', body, function (ok, data) {
+    // Right password but the email was never verified: go and type the code
+    if (data.need_code) return goToVerifyPage(data);
     if (!ok) return showMessage(data.error, 'error');
     window.location.href = 'requests.html';
   });

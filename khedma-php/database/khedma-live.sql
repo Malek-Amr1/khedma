@@ -1,5 +1,5 @@
 -- khedma-live.sql - for the live website (a real host, not XAMPP).
--- It creates the 6 tables and adds the courses only: no test accounts and no sample requests.
+-- It creates the 7 tables and adds the courses only: no test accounts and no sample requests.
 -- Create the database on the host first, choose it, then import this file.
 -- WARNING: importing it again deletes all users, requests and messages.
 
@@ -10,6 +10,7 @@ DROP TABLE IF EXISTS requests;
 DROP TABLE IF EXISTS tutor_courses;
 DROP TABLE IF EXISTS courses;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS attempts;
 
 -- ---------- Tables ----------
 
@@ -21,7 +22,20 @@ CREATE TABLE users (
   password_hash VARCHAR(255) NOT NULL,
   is_admin TINYINT NOT NULL DEFAULT 0,
   is_blocked TINYINT NOT NULL DEFAULT 0,
+  is_verified TINYINT NOT NULL DEFAULT 0,      -- 1 after the email code was entered
+  verify_code_hash VARCHAR(255) NULL,          -- hash of the 6-digit code (never the code itself)
+  verify_expires DATETIME NULL,                -- the code works until this time
+  verify_tries TINYINT NOT NULL DEFAULT 0,     -- wrong codes typed so far
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Security log: wrong passwords and sent codes. Used to stop guessing (see helpers.php)
+CREATE TABLE attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  action VARCHAR(20) NOT NULL,
+  who VARCHAR(100) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (action, who)
 ) ENGINE=InnoDB;
 
 -- University courses

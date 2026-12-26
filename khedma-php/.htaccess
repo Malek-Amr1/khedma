@@ -1,0 +1,31 @@
+# .htaccess - security settings of the web server (Apache) for the whole site.
+
+# Do not show the list of files when a folder has no index page
+Options -Indexes
+
+# Nobody may download hidden files (names that start with a dot)
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  # The browser must not guess file types
+  Header always set X-Content-Type-Options "nosniff"
+  # Other websites cannot show our pages inside a frame (stops "clickjacking")
+  Header always set X-Frame-Options "DENY"
+  # Our page addresses are not sent to other websites
+  Header always set Referrer-Policy "same-origin"
+  # Content Security Policy: scripts, styles and images load from OUR site only.
+  # Even if someone managed to inject a <script>, the browser would refuse to run it.
+  Header always set Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  # Do not tell visitors which PHP version runs here
+  Header always unset X-Powered-By
+</IfModule>
+
+# On the live site always use https (encrypted). Not on your own computer (localhost).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=302]
+</IfModule>
