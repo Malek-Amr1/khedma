@@ -5,3 +5,6 @@ data/data.json
 
 # zip copies of folders that are already here
 *.zip
+
+# database password of the live site (stays on the server only)
+khedma-php/api/config.php

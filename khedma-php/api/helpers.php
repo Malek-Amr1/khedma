@@ -12,7 +12,8 @@ set_exception_handler(function ($error) {
 });
 
 // Session cookie: JavaScript cannot read it, and other websites cannot use it to send forms
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+// On a live site with https the cookie is also sent over https only ('secure')
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_start();
 
 require __DIR__ . '/db.php';
