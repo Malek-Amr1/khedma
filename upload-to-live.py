@@ -38,9 +38,14 @@ if new_mail_password:
     if re.fullmatch(r'[A-Za-z]{16}', new_mail_password):
         print('   App password received: 16 letters. Good.')
     else:
-        sys.exit('STOPPED: that is not a Gmail app password (it must be 16 letters, you gave %d characters).\n'
-                 'The normal Gmail password does not work here. Make one at https://myaccount.google.com/apppasswords'
-                 % len(new_mail_password))
+        if new_mail_password.isalpha():
+            hint = 'It has only letters, so it looks like an app password with some letters missing. Copy all 4 groups.'
+        else:
+            hint = ('It has numbers or symbols, and an app password never has those.\n'
+                    'So this is a normal password. The app password is the 16 letters Google SHOWS you\n'
+                    'in a box after you click Create on https://myaccount.google.com/apppasswords')
+        sys.exit('STOPPED: that is not a Gmail app password (it must be 16 letters, you gave %d characters).\n%s'
+                 % (len(new_mail_password), hint))
 else:
     print('   No new app password typed: keeping the one on the server.')
 
