@@ -5,6 +5,9 @@
    1. register  -> the account is saved as "not verified" and a 6-digit code is emailed
    2. verify    -> the student types the code; if it is right the account is verified and logged in
    3. resend    -> sends a new code (the old one stops working)
+   Forgot password works the same way:
+   4. forgot    -> emails a code to the owner of the account
+   5. reset     -> the right code + a new password = the password is changed
    The session remembers who is waiting for a code ($_SESSION['pending_id']), so a code only
    works in the same browser where the right password was typed. */
 require __DIR__ . '/helpers.php';
@@ -20,8 +23,9 @@ function isTestMode() {
 }
 
 // Make a new code for this user, save its hash and email the code.
+// $why is 'verify' (new account) or 'reset' (forgot password): only the email text is different.
 // Returns the code in test mode, or null when a real email was sent.
-function sendCode($user) {
+function sendCode($user, $why = 'verify') {
     global $mailUser;
 
     // Not more than 1 code per minute and 5 codes per hour for one email address
@@ -39,17 +43,48 @@ function sendCode($user) {
     if (isTestMode()) return $code;
     if ($mailUser === '') sendError('Email is not set up on this server yet.', 500);
 
-    $text = "Hello " . $user['name'] . ",\n\n"
-        . "Your Khedma verification code is: $code\n\n"
-        . "The code works for 15 minutes.\n"
-        . "If you did not create a Khedma account, ignore this email.";
+    if ($why === 'reset') {
+        $subject = 'Your Khedma password reset code';
+        $text = "Hello " . $user['name'] . ",\n\n"
+            . "Your code to choose a new Khedma password is: $code\n\n"
+            . "The code works for 15 minutes.\n"
+            . "If you did not ask for a new password, ignore this email. Your password stays the same.";
+    } else {
+        $subject = 'Your Khedma verification code';
+        $text = "Hello " . $user['name'] . ",\n\n"
+            . "Your Khedma verification code is: $code\n\n"
+            . "The code works for 15 minutes.\n"
+            . "If you did not create a Khedma account, ignore this email.";
+    }
     try {
-        sendEmail($user['email'], 'Your Khedma verification code', $text);
+        sendEmail($user['email'], $subject, $text);
     } catch (Exception $error) {
         error_log('Email problem: ' . $error->getMessage());
         sendError('Could not send the email. Please try again in a minute.', 500);
     }
     return null;
+}
+
+// Check a typed code for one user. Stops with an error if it is wrong, expired or tried too often.
+// "verify_expires > NOW()" means: only a code that is still fresh.
+function checkCode($userId, $code) {
+    if (!preg_match(CODE_RULE, $code)) sendError('The code must be 6 digits.');
+
+    $user = runQuery(
+        'SELECT id, email, is_verified, verify_code_hash, verify_tries FROM users
+         WHERE id = ? AND is_blocked = 0 AND verify_expires > NOW()',
+        [$userId]
+    )->fetch();
+    if (!$user || !$user['verify_code_hash']) sendError('Wrong or expired code. Ask for a new code.');
+
+    // 5 wrong codes -> this code is dead (so nobody can try all 1,000,000 codes)
+    if ($user['verify_tries'] >= 5) sendError('Too many wrong codes. Ask for a new code.', 429);
+
+    if (!password_verify($code, $user['verify_code_hash'])) {
+        runQuery('UPDATE users SET verify_tries = verify_tries + 1 WHERE id = ?', [$user['id']]);
+        sendError('Wrong or expired code. Ask for a new code.');
+    }
+    return $user;
 }
 
 // The answer after a code was sent
@@ -107,24 +142,8 @@ if ($action === 'register') {
 // POST auth.php?action=verify - check the code from the email
 if ($action === 'verify') {
     requirePost();
-    $code = readText(readBody(), 'code');
-    if (!preg_match(CODE_RULE, $code)) sendError('The code must be 6 digits.');
-
-    // "verify_expires > NOW()" means: only a code that is still fresh
-    $user = runQuery(
-        'SELECT id, verify_code_hash, verify_tries FROM users
-         WHERE id = ? AND is_verified = 0 AND is_blocked = 0 AND verify_expires > NOW()',
-        [$_SESSION['pending_id'] ?? 0]
-    )->fetch();
-    if (!$user || !$user['verify_code_hash']) sendError('Wrong or expired code. Ask for a new code.');
-
-    // 5 wrong codes -> this code is dead (so nobody can try all 1,000,000 codes)
-    if ($user['verify_tries'] >= 5) sendError('Too many wrong codes. Ask for a new code.', 429);
-
-    if (!password_verify($code, $user['verify_code_hash'])) {
-        runQuery('UPDATE users SET verify_tries = verify_tries + 1 WHERE id = ?', [$user['id']]);
-        sendError('Wrong or expired code. Ask for a new code.');
-    }
+    $user = checkCode($_SESSION['pending_id'] ?? 0, readText(readBody(), 'code'));
+    if ($user['is_verified']) sendError('Wrong or expired code. Ask for a new code.');
 
     // Correct: the account is verified, the code is deleted and the user is logged in
     runQuery('UPDATE users SET is_verified = 1, verify_code_hash = NULL, verify_expires = NULL WHERE id = ?', [$user['id']]);
@@ -142,6 +161,51 @@ if ($action === 'resend') {
     )->fetch();
     if (!$user) sendError('Please register or log in again first.');
     sendCodeAnswer(sendCode($user));
+}
+
+// POST auth.php?action=forgot - "I forgot my password": email a code to the owner of the account
+if ($action === 'forgot') {
+    requirePost();
+    $email = strtolower(readText(readBody(), 'email'));
+    if (!preg_match(EMAIL_RULE, $email)) sendError('Use your @ejust.edu.eg email.');
+
+    if (tooManyTries('forgot', visitorIp(), 10, 60)) sendError('Too many tries from this network. Try again later.', 429);
+    addTry('forgot', visitorIp());
+
+    $user = runQuery('SELECT id, name, email FROM users WHERE email = ? AND is_blocked = 0', [$email])->fetch();
+
+    // The same answer when the email has no account, so nobody can test which emails are registered
+    if (!$user) sendJson(['message' => 'If this email has an account, we sent a 6-digit code to it.']);
+
+    $code = sendCode($user, 'reset');
+    session_regenerate_id(true);
+    $_SESSION = ['reset_id' => $user['id']];   // the code only works in this browser
+
+    $answer = ['message' => 'If this email has an account, we sent a 6-digit code to it.'];
+    if ($code !== null) $answer['test_code'] = $code;   // test mode only
+    sendJson($answer);
+}
+
+// POST auth.php?action=reset - the code from the email + a new password
+if ($action === 'reset') {
+    requirePost();
+    $body = readBody();
+    $password = readText($body, 'password');
+    if (!preg_match(PASSWORD_RULE, $password)) sendError('Password must be 8 to 50 characters with a letter and a number.');
+
+    $user = checkCode($_SESSION['reset_id'] ?? 0, readText($body, 'code'));
+
+    // Correct: save the hash of the new password and delete the code.
+    // The student proved that the email is theirs, so the account is verified too.
+    runQuery(
+        'UPDATE users SET password_hash = ?, is_verified = 1, verify_code_hash = NULL, verify_expires = NULL WHERE id = ?',
+        [password_hash($password, PASSWORD_DEFAULT), $user['id']]
+    );
+    runQuery("DELETE FROM attempts WHERE action = 'login' AND who = ?", [$user['email']]);   // unlock the account
+
+    session_regenerate_id(true);
+    $_SESSION = ['user_id' => $user['id']];
+    sendJson(['message' => 'Password changed.']);
 }
 
 // POST auth.php?action=login

@@ -7,6 +7,7 @@ const rules = {
   'email': { regex: /^[a-z0-9._-]{2,50}@ejust\.edu\.eg$/i, text: 'Use your @ejust.edu.eg email.' },
   'password': { regex: /^(?=.*[A-Za-z])(?=.*[0-9]).{8,50}$/u, text: 'Use 8 to 50 characters with a letter and a number.' },
   'code': { regex: /^[0-9]{6}$/, text: 'The code is 6 digits.' },
+  'new-password': { regex: /^(?=.*[A-Za-z])(?=.*[0-9]).{8,50}$/u, text: 'Use 8 to 50 characters with a letter and a number.' },
   'login-password': { regex: /^.+$/, text: 'Please enter your password.' },
   'course': { regex: /^[0-9]+$/, text: 'Please choose a course.' },
   'lecture-title': { regex: /^.{3,100}$/u, text: 'Lecture title must be 3 to 100 characters.' },

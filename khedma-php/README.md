@@ -60,6 +60,8 @@ To show the chat live, log in as Ahmed in one browser and as Mariam in another (
 - **What if two tutors accept together?** The SQL says `WHERE status = 'open'`, so only the first one changes the row.
 - **How does the email code work?** `auth.php` makes a random 6-digit code, saves only its hash and emails the code
   with `mailer.php`. The code works for 15 minutes and dies after 5 wrong tries.
+- **What if a student forgets the password?** `forgot.html` emails a code the same way; the right code plus a new password
+  changes the hash (`auth.php?action=forgot` and `action=reset`).
 - **How do you stop password guessing?** Wrong passwords are counted in the `attempts` table: 8 wrong tries lock that email for 15 minutes.
 - **What is CSRF and how do you stop it?** Another website sending a form in my name. The cookie is `SameSite`, and `helpers.php`
   refuses a POST whose `Origin` is another website.
