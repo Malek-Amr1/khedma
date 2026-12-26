@@ -103,12 +103,20 @@ mail_user = old_setting('mailUser')
 mail_password = old_setting('mailPassword')   # already written in the PHP way
 
 if new_mail_user:
+    # A typing mistake in the address makes Gmail refuse the login, so check it with the user
+    if mail_user and new_mail_user.lower() != mail_user.lower():
+        print('   The server has the address: ' + mail_user)
+        print('   You typed the address:      ' + new_mail_user)
+        if input('   Change it to what you typed? Type yes or no: ').strip().lower() not in ('yes', 'y'):
+            new_mail_user = mail_user
+            print('   Kept: ' + mail_user)
     mail_user = php_text(new_mail_user)
 if new_mail_password:
     mail_password = php_text(new_mail_password)
 if not mail_user or not mail_password:
     print('WARNING: no Gmail settings. New students cannot register until you run this again and enter them.')
 
+print('The codes will be sent from: ' + (mail_user or '(nothing set)'))
 print('Uploading...')
 
 def make_folder(path):
