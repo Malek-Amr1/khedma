@@ -5,6 +5,8 @@ Project of the course **Network and Web Programming (CNC111)**, E-JUST.
 
 **Team:** Omar Khaled, Malek Amr, Omar Ghallap
 
+**Live site:** https://malek-amr2.free.nf
+
 ## What is in this repository
 
 | Folder or file | What it is |
@@ -16,6 +18,7 @@ Project of the course **Network and Web Programming (CNC111)**, E-JUST.
 | `server.js`, `routes/`, `public/`, `database/` | Phase 2: the first version with Node.js + Express + SQLite |
 | `khedma-simple/` | Phase 2: a simpler Node.js version that saves the data in a JSON file |
 | `setup-xampp.sh` | Linux script: installs XAMPP and puts `khedma-php` in it |
+| `upload-to-live.py` | Uploads `khedma-php` to the live site with FTP (asks for the hosting password) |
 
 ## How to run the final project
 
