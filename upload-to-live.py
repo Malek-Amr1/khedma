@@ -108,5 +108,12 @@ config = ("<?php\n/* config.php - settings of the live site. Not on GitHub. */\n
           "$mailUser = '%s';\n$mailPassword = '%s';\n"
           % (DB_HOST, DB_NAME, ACCOUNT, php_text(password), mail_user, mail_password))
 ftp.storbinary('STOR ' + REMOTE + '/api/config.php', io.BytesIO(config.encode('utf-8')))
+
+# The first address (malek-amr2.free.nf) forwards every visitor to the new address
+forward = ("# This old address forwards to the new one\n"
+           "RewriteEngine On\n"
+           "RewriteRule ^ https://khedma.free.nf%{REQUEST_URI} [L,R=301]\n")
+ftp.storbinary('STOR ' + OLD_REMOTE + '/.htaccess', io.BytesIO(forward.encode('utf-8')))
+print('The old address now forwards to https://khedma.free.nf')
 ftp.quit()
 print('Done: %d files uploaded and api/config.php written.' % count)
