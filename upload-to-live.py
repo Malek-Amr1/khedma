@@ -21,11 +21,28 @@ OLD_REMOTE = '/htdocs'                  # the folder of the first address (malek
 SKIP = {'README.md', os.path.join('database', 'khedma.sql'), os.path.join('database', 'update-verification.sql')}   # not needed on the live site
 
 # All the questions come first, so the connection does not wait for you later
-password = getpass.getpass('1) Hosting account password (hidden while you type): ')
+# When you paste into a terminal, it can add invisible "paste markers" around the text.
+# This removes them, so a pasted password is exactly what you copied.
+def clean(text):
+    text = re.sub(r'\x1b\[[0-9;]*[~A-Za-z]', '', text)       # paste markers and arrow keys
+    return ''.join(c for c in text if c.isprintable()).strip()
+
+password = clean(getpass.getpass('1) Hosting account password (hidden while you type): '))
 new_mail_user = input('2) Gmail address that sends the codes (Enter = keep the one on the server): ').strip()
 found = re.search(r'[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+', new_mail_user)   # ignore stray keys typed by mistake
 new_mail_user = found.group(0) if found else ''
-new_mail_password = getpass.getpass('3) Gmail app password (hidden; Enter = keep the one on the server): ').replace(' ', '')
+new_mail_password = clean(getpass.getpass('3) Gmail app password (hidden; Enter = keep the one on the server): ')).replace(' ', '')
+
+# A Gmail app password is always 16 letters. Anything else cannot work, so stop before uploading.
+if new_mail_password:
+    if re.fullmatch(r'[A-Za-z]{16}', new_mail_password):
+        print('   App password received: 16 letters. Good.')
+    else:
+        sys.exit('STOPPED: that is not a Gmail app password (it must be 16 letters, you gave %d characters).\n'
+                 'The normal Gmail password does not work here. Make one at https://myaccount.google.com/apppasswords'
+                 % len(new_mail_password))
+else:
+    print('   No new app password typed: keeping the one on the server.')
 
 # Try an encrypted connection first (FTP with TLS). Plain FTP only if the host cannot do TLS.
 def connect(encrypted):
