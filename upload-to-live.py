@@ -37,6 +37,10 @@ new_mail_password = clean(getpass.getpass('3) Gmail app password (hidden; Enter 
 # Spaces, dashes or dots between the groups do not matter: we keep only the letters.
 if new_mail_password:
     letters = re.sub(r'[^A-Za-z]', '', new_mail_password)
+    # A safe picture of what was typed: every letter becomes "a", every number "9", anything else "?".
+    # It shows the shape without showing the password itself.
+    shape = re.sub(r'[^a9 ]', '?', re.sub(r'[0-9]', '9', re.sub(r'[A-Za-z]', 'a', new_mail_password)))
+    print('   Shape of what you typed: ' + shape + '   (an app password looks like: aaaaaaaaaaaaaaaa)')
     has_digit = re.search(r'[0-9]', new_mail_password) is not None
     if len(letters) == 16 and not has_digit:
         new_mail_password = letters.lower()
