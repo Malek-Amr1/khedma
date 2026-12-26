@@ -22,6 +22,8 @@ SKIP = {'README.md', os.path.join('database', 'khedma.sql'), os.path.join('datab
 # All the questions come first, so the connection does not wait for you later
 password = getpass.getpass('1) Hosting account password (hidden while you type): ')
 new_mail_user = input('2) Gmail address that sends the codes (Enter = keep the one on the server): ').strip()
+found = re.search(r'[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+', new_mail_user)   # ignore stray keys typed by mistake
+new_mail_user = found.group(0) if found else ''
 new_mail_password = getpass.getpass('3) Gmail app password (hidden; Enter = keep the one on the server): ').replace(' ', '')
 
 # Try an encrypted connection first (FTP with TLS). Plain FTP only if the host cannot do TLS.
