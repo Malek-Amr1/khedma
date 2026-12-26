@@ -60,6 +60,8 @@ function sendCode($user, $why = 'verify') {
         sendEmail($user['email'], $subject, $text);
     } catch (Exception $error) {
         error_log('Email problem: ' . $error->getMessage());
+        // Also keep the reason in the attempts table, so the admin can read it in phpMyAdmin
+        addTry('mailerror', substr($error->getMessage(), 0, 100));
         sendError('Could not send the email. Please try again in a minute.', 500);
     }
     return null;
