@@ -33,19 +33,22 @@ found = re.search(r'[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+', new_mail_user)   # ignore 
 new_mail_user = found.group(0) if found else ''
 new_mail_password = clean(getpass.getpass('3) Gmail app password (hidden; Enter = keep the one on the server): ')).replace(' ', '')
 
-# A Gmail app password is always 16 letters. Anything else cannot work, so stop before uploading.
+# A Gmail app password is always 16 letters (Google shows them as 4 groups of 4).
+# Spaces, dashes or dots between the groups do not matter: we keep only the letters.
 if new_mail_password:
-    if re.fullmatch(r'[A-Za-z]{16}', new_mail_password):
+    letters = re.sub(r'[^A-Za-z]', '', new_mail_password)
+    has_digit = re.search(r'[0-9]', new_mail_password) is not None
+    if len(letters) == 16 and not has_digit:
+        new_mail_password = letters.lower()
         print('   App password received: 16 letters. Good.')
+    elif has_digit:
+        sys.exit('STOPPED: this has numbers in it, and an app password never has numbers.\n'
+                 'So this is a normal password (maybe the hosting password is still in the clipboard).\n'
+                 'TYPE the 16 letters by hand: the ones Google shows after you click Create.')
     else:
-        if new_mail_password.isalpha():
-            hint = 'It has only letters, so it looks like an app password with some letters missing. Copy all 4 groups.'
-        else:
-            hint = ('It has numbers or symbols, and an app password never has those.\n'
-                    'So this is a normal password. The app password is the 16 letters Google SHOWS you\n'
-                    'in a box after you click Create on https://myaccount.google.com/apppasswords')
-        sys.exit('STOPPED: that is not a Gmail app password (it must be 16 letters, you gave %d characters).\n%s'
-                 % (len(new_mail_password), hint))
+        sys.exit('STOPPED: an app password has 16 letters (4 groups of 4), but you gave %d letters.\n'
+                 'Count the groups in the Google window again: every group has exactly 4 letters.'
+                 % len(letters))
 else:
     print('   No new app password typed: keeping the one on the server.')
 
