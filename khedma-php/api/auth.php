@@ -66,6 +66,8 @@ function sendCode($user, $why = 'verify') {
         $sizes = ' [user ' . strlen($mailUser) . ' chars, password ' . strlen($mailPassword) . ' chars]';
         $reason = substr($error->getMessage(), 0, 60) . $sizes;
         addTry('mailerror', $reason);
+        // No email was sent, so this try does not count for the "5 codes per hour" limit
+        runQuery("DELETE FROM attempts WHERE action = 'code' AND who = ? ORDER BY id DESC LIMIT 1", [$user['email']]);
         // "detail" is the mail server's short answer. It has no password in it; it helps to find the problem.
         sendJson(['error' => 'Could not send the email. Please try again in a minute.', 'detail' => $reason], 500);
     }
