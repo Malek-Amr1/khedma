@@ -64,8 +64,10 @@ function sendCode($user, $why = 'verify') {
         global $mailUser, $mailPassword;
         // The lengths (never the password itself) help to see if the settings on the server are right
         $sizes = ' [user ' . strlen($mailUser) . ' chars, password ' . strlen($mailPassword) . ' chars]';
-        addTry('mailerror', substr($error->getMessage(), 0, 60) . $sizes);
-        sendError('Could not send the email. Please try again in a minute.', 500);
+        $reason = substr($error->getMessage(), 0, 60) . $sizes;
+        addTry('mailerror', $reason);
+        // "detail" is the mail server's short answer. It has no password in it; it helps to find the problem.
+        sendJson(['error' => 'Could not send the email. Please try again in a minute.', 'detail' => $reason], 500);
     }
     return null;
 }
